@@ -10,6 +10,8 @@ class JsonParser {
             val obj = JSONObject(json)
 
             Channel(
+                name = obj.getString("name"),
+                abrir = obj.getString("abrir"),
                 tipo = obj.getString("tipo"),
                 url = obj.getString("url")
             )
