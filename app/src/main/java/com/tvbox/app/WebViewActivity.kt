@@ -15,6 +15,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.graphics.Bitmap
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -224,10 +225,12 @@ return false
 }
 
 override fun onPageStarted(
-    view: WebView,
+    view: WebView?,
     url: String?,
-    favicon: Bitmap?
+    favicon: android.graphics.Bitmap?
 ) {
+    super.onPageStarted(view, url, favicon)
+
     log("PAGE START")
     log(url ?: "")
 }
