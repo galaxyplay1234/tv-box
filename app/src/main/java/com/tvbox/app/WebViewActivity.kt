@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.graphics.Bitmap
+import android.webkit.WebResourceResponse
 
 class WebViewActivity : AppCompatActivity() {
 
