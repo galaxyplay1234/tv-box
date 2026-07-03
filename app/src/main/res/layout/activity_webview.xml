@@ -16,4 +16,31 @@
         android:layout_height="50dp"
         android:layout_gravity="center"/>
 
+    <!-- Fundo que fecha a lista -->
+    <View
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#55000000"
+        android:visibility="gone"/>
+
+    <!-- Lista de canais -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/channelList"
+        android:layout_width="250dp"
+        android:layout_height="match_parent"
+        android:background="#CC000000"
+        android:visibility="gone"/>
+
+    <!-- Botão flutuante -->
+    <ImageButton
+        android:id="@+id/btnMenu"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_margin="16dp"
+        android:layout_gravity="top|start"
+        android:background="@android:color/transparent"
+        android:src="@android:drawable/ic_input_add"
+        android:tint="#FFFFFF"/>
+
 </FrameLayout>
