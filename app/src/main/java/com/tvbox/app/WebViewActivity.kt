@@ -166,24 +166,22 @@ if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
     // Se tentar sair do site do player, bloqueia
 
 if (
+    currentHost.isNotEmpty() &&
+    newHost.isNotEmpty() &&
+    !newHost.equals(currentHost, true) &&
+    !newHost.endsWith(".$currentHost", true)
+) {
 
-        currentHost.isNotEmpty() &&
-
-        newHost.isNotEmpty() &&
-
-        !newHost.equals(currentHost, true) &&
-
-        !newHost.endsWith(".$currentHost", true)
-
+    // Permite navegação HTTPS normal
+    if (
+        request.url.scheme.equals("https", true) ||
+        request.url.scheme.equals("http", true)
     ) {
-
-        return true
-
+        return false
     }
 
-    return false
-
-}   // <<< ESTA CHAVE ESTAVA FALTANDO
+    return true
+}// <<< ESTA CHAVE ESTAVA FALTANDO
 
             override fun onPageFinished(
                 view: WebView,
