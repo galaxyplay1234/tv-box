@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import android.content.Intent
+import android.view.WindowManager
 
 class PlayerActivity : AppCompatActivity() {
 
@@ -21,11 +22,14 @@ class PlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+				window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         setContentView(R.layout.activity_player)
 				voltarUrl = intent.getStringExtra("voltarUrl") ?: ""
 				voltarAbrir = intent.getStringExtra("voltarAbrir") ?: "nao"
 
         playerView = findViewById(R.id.playerView)
+				playerView.keepScreenOn = true
 
         iniciarPlayer()
     }
