@@ -142,13 +142,24 @@ capturarM3u8 = abrir.equals("sim", true)
     // Se tentar sair do site do player, bloqueia
 
 if (
-    currentHost.isNotEmpty() &&
-    newHost.isNotEmpty() &&
-    !newHost.equals(currentHost, true) &&
-    !newHost.endsWith(".$currentHost", true)
-) {
-    return true
-}
+
+        currentHost.isNotEmpty() &&
+
+        newHost.isNotEmpty() &&
+
+        !newHost.equals(currentHost, true) &&
+
+        !newHost.endsWith(".$currentHost", true)
+
+    ) {
+
+        return true
+
+    }
+
+    return false
+
+}   // <<< ESTA CHAVE ESTAVA FALTANDO
 
             override fun onPageFinished(
                 view: WebView,
