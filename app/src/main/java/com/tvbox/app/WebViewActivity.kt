@@ -34,7 +34,7 @@ class WebViewActivity : AppCompatActivity() {
 
 val abrir = intent.getStringExtra("abrir") ?: "sim"
 
-val capturarM3u8 = abrir.equals("sim", true)
+capturarM3u8 = abrir.equals("sim", true)
 
         with(web.settings) {
     javaScriptEnabled = true
