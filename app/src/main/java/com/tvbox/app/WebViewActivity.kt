@@ -329,17 +329,17 @@ private fun fecharMenu() {
     val js = """
 (function(){
 
-window.open = function(){
-    return null;
-};
+// window.open = function(){
+//     return null;
+// };
 
-window.close = function(){};
+// window.close = function(){};
 
-Object.defineProperty(window, "opener", {
-    get: function(){
-        return null;
-    }
-});
+// Object.defineProperty(window, "opener", {
+//     get: function(){
+//         return null;
+//     }
+// });
 
 
 if(window.__TVBOX__) return;
