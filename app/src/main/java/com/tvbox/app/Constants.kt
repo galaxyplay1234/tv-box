@@ -4,7 +4,7 @@ object Constants {
 
     // API do TV Box
     const val API_URL =
-        "https://raw.githubusercontent.com/galaxyplay1234/canais-tv/main/api-tv-box.json"
+        "https://canais-tv.vercel.app/api-tv-box.json"
 
     // Tempo máximo da requisição
     const val TIMEOUT = 15000L
