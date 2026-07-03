@@ -181,7 +181,8 @@ if (
     }
 
     return true
-}// <<< ESTA CHAVE ESTAVA FALTANDO
+}
+// <<< ESTA CHAVE ESTAVA FALTANDO
 
             override fun onPageFinished(
                 view: WebView,
