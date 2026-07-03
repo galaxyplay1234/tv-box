@@ -10,8 +10,21 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import android.content.Intent
 import android.view.WindowManager
+import android.view.View
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.LinearLayoutManager
 
 class PlayerActivity : AppCompatActivity() {
+
+		private lateinit var btnMenu: View
+private lateinit var overlay: View
+private lateinit var channelList: RecyclerView
+
+private lateinit var adapter: ChannelAdapter
+
+private val apiClient = ApiClient()
+private val parser = JsonParser()
+
 
     private var voltarUrl = ""
 		private var voltarAbrir = "nao"
@@ -20,19 +33,50 @@ class PlayerActivity : AppCompatActivity() {
     private var player: ExoPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    super.onCreate(savedInstanceState)
 
-				window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        setContentView(R.layout.activity_player)
-				voltarUrl = intent.getStringExtra("voltarUrl") ?: ""
-				voltarAbrir = intent.getStringExtra("voltarAbrir") ?: "nao"
+    setContentView(R.layout.activity_player)
 
-        playerView = findViewById(R.id.playerView)
-				playerView.keepScreenOn = true
+    voltarUrl = intent.getStringExtra("voltarUrl") ?: ""
+    voltarAbrir = intent.getStringExtra("voltarAbrir") ?: "nao"
 
-        iniciarPlayer()
+    playerView = findViewById(R.id.playerView)
+    playerView.keepScreenOn = true
+
+    // MENU LATERAL
+    btnMenu = findViewById(R.id.btnMenu)
+    overlay = findViewById(R.id.overlay)
+    channelList = findViewById(R.id.channelList)
+
+    channelList.layoutManager = LinearLayoutManager(this)
+
+    adapter = ChannelAdapter(emptyList()) { channel ->
+        carregarCanal(channel)
     }
+
+    channelList.adapter = adapter
+    channelList.translationX = -1000f
+
+    btnMenu.setOnClickListener {
+        carregarLista()
+
+        btnMenu.animate()
+            .alpha(0f)
+            .setDuration(150)
+            .withEndAction {
+                btnMenu.visibility = View.GONE
+            }
+            .start()
+    }
+
+    overlay.setOnClickListener {
+        fecharMenu()
+    }
+
+    iniciarPlayer()
+}
 
     private fun iniciarPlayer() {
 
@@ -102,4 +146,75 @@ class PlayerActivity : AppCompatActivity() {
 
     finish()
 		}
+
+private fun carregarLista() {
+
+    Thread {
+
+        val json = apiClient.get(
+            Constants.API_URL + "?t=" + System.currentTimeMillis()
+        )
+
+        if (json == null) return@Thread
+
+        val canais = parser.parse(json)
+
+        runOnUiThread {
+
+            adapter.update(canais)
+
+            overlay.visibility = View.VISIBLE
+            channelList.visibility = View.VISIBLE
+
+            channelList.animate()
+                .translationX(0f)
+                .setDuration(220)
+                .start()
+        }
+
+    }.start()
+}
+
+
+private fun carregarCanal(channel: Channel) {
+
+    fecharMenu()
+
+    player?.release()
+    player = null
+
+    startActivity(
+        Intent(this, WebViewActivity::class.java).apply {
+            putExtra("url", channel.url)
+            putExtra("abrir", channel.abrir)
+        }
+    )
+
+    finish()
+}
+
+
+
+private fun fecharMenu() {
+
+    channelList.animate()
+        .translationX(-channelList.width.toFloat())
+        .setDuration(220)
+        .withEndAction {
+
+            channelList.visibility = View.GONE
+            overlay.visibility = View.GONE
+
+            btnMenu.visibility = View.VISIBLE
+            btnMenu.alpha = 0f
+
+            btnMenu.animate()
+                .alpha(1f)
+                .setDuration(150)
+                .start()
+        }
+        .start()
+}
+
+
 }
