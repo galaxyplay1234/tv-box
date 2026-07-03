@@ -205,6 +205,12 @@ btnMenu.setOnClickListener {
 
 }
 
+overlay.setOnClickListener {
+
+    fecharMenu()
+
+}
+
         web.loadUrl(url)
     }
 
@@ -239,11 +245,7 @@ private fun carregarLista() {
 }
 
 
-overlay.setOnClickListener {
 
-    fecharMenu()
-
-}
 
 
 
