@@ -78,10 +78,18 @@ capturarM3u8 = abrir.equals("sim", true)
     useWideViewPort = false
     loadWithOverviewMode = false
 
-    setSupportMultipleWindows(false)
-    javaScriptCanOpenWindowsAutomatically = false
+    setSupportMultipleWindows(true)
+javaScriptCanOpenWindowsAutomatically = true
 
     mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+		cacheMode = WebSettings.LOAD_DEFAULT
+
+allowFileAccessFromFileURLs = true
+allowUniversalAccessFromFileURLs = true
+
+if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+    safeBrowsingEnabled = false
+}
 
     userAgentString =
         "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
@@ -99,6 +107,22 @@ capturarM3u8 = abrir.equals("sim", true)
         resultMsg: android.os.Message?
     ): Boolean {
         return false
+    }
+
+    override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+        request.grant(request.resources)
+    }
+
+    override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+        android.util.Log.d(
+            "TVBOX",
+            "${message.message()} (${message.sourceId()}:${message.lineNumber()})"
+        )
+        return true
+    }
+
+    override fun getDefaultVideoPoster(): android.graphics.Bitmap? {
+        return null
     }
 }
 
@@ -142,24 +166,17 @@ capturarM3u8 = abrir.equals("sim", true)
     // Se tentar sair do site do player, bloqueia
 
 if (
+    currentHost.isNotEmpty() &&
+    newHost.isNotEmpty() &&
+    !newHost.equals(currentHost, true) &&
+    !newHost.endsWith(".$currentHost", true)
+) {
+    return true
+}
 
-        currentHost.isNotEmpty() &&
+return false
 
-        newHost.isNotEmpty() &&
-
-        !newHost.equals(currentHost, true) &&
-
-        !newHost.endsWith(".$currentHost", true)
-
-    ) {
-
-        return true
-
-    }
-
-    return false
-
-}   // <<< ESTA CHAVE ESTAVA FALTANDO
+}
 
             override fun onPageFinished(
                 view: WebView,
