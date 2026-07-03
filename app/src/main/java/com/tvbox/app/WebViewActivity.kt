@@ -6,7 +6,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
@@ -29,17 +32,39 @@ class WebViewActivity : AppCompatActivity() {
 
         val url = intent.getStringExtra("url") ?: ""
 
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.mediaPlaybackRequiresUserGesture = false
-        web.settings.loadsImagesAutomatically = true
-        web.settings.mixedContentMode =
-            android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        with(web.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            allowFileAccess = true
+            allowContentAccess = true
+            mediaPlaybackRequiresUserGesture = false
+            loadsImagesAutomatically = true
+            javaScriptCanOpenWindowsAutomatically = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            userAgentString =
+                "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+        }
+
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
+
+        web.webChromeClient = WebChromeClient()
+
+        web.addJavascriptInterface(
+            JsBridge(),
+            "Android"
+        )
 
         web.webViewClient = object : WebViewClient() {
 
-            override fun onPageFinished(view: WebView, url: String) {
+            override fun onPageFinished(
+                view: WebView,
+                url: String
+            ) {
                 loading.visibility = View.GONE
+
+                injectJavascript()
             }
 
             override fun shouldInterceptRequest(
@@ -49,61 +74,343 @@ class WebViewActivity : AppCompatActivity() {
 
                 val mediaUrl = request.url.toString()
 
-                if (
-                    !playerOpened &&
-                    (
+                if (!playerOpened) {
+
+                    if (
                         mediaUrl.contains(".m3u8", true) ||
-                        mediaUrl.contains("__index.m3u8", true)
-                    )
-                ) {
+                        mediaUrl.contains(".mpd", true) ||
+                        mediaUrl.contains(".ts", true)
+                    ) {
 
-                    playerOpened = true
+                        runOnUiThread {
+                            openPlayer(mediaUrl)
+                        }
 
-                    runOnUiThread {
-
-                        val cookie =
-                            CookieManager.getInstance().getCookie(mediaUrl) ?: ""
-
-                        val referer =
-                            web.url ?: ""
-
-                        val ua =
-                            web.settings.userAgentString ?: ""
-
-                        val origin =
-                            try {
-                                Uri.parse(referer).scheme +
-                                        "://" +
-                                        Uri.parse(referer).host
-                            } catch (e: Exception) {
-                                ""
-                            }
-
-                        startActivity(
-                            Intent(
-                                this@WebViewActivity,
-                                PlayerActivity::class.java
-                            ).apply {
-
-                                putExtra("url", mediaUrl)
-                                putExtra("cookie", cookie)
-                                putExtra("referer", referer)
-                                putExtra("ua", ua)
-                                putExtra("origin", origin)
-
-                            }
-                        )
-
-                        finish()
                     }
                 }
 
-                return null
+                return super.shouldInterceptRequest(
+                    view,
+                    request
+                )
             }
         }
 
         web.loadUrl(url)
     }
+
+    inner class JsBridge {
+
+        @JavascriptInterface
+        fun onVideo(url: String) {
+
+            runOnUiThread {
+
+                openPlayer(url)
+
+            }
+        }
+    }
+
+    fun openPlayer(mediaUrl: String) {
+
+        if (playerOpened) return
+
+        playerOpened = true
+
+        val cookie =
+            CookieManager.getInstance().getCookie(mediaUrl) ?: ""
+
+        val referer =
+            web.url ?: ""
+
+        val ua =
+            web.settings.userAgentString ?: ""
+
+        val origin = try {
+
+            Uri.parse(referer).scheme +
+                    "://" +
+                    Uri.parse(referer).host
+
+        } catch (e: Exception) {
+            ""
+        }
+
+        startActivity(
+
+            Intent(
+                this,
+                PlayerActivity::class.java
+            ).apply {
+
+                putExtra("url", mediaUrl)
+                putExtra("cookie", cookie)
+                putExtra("referer", referer)
+                putExtra("ua", ua)
+                putExtra("origin", origin)
+
+            }
+
+        )
+
+        finish()
+    }
+
+    private fun injectJavascript() {
+
+    val js = """
+(function(){
+
+if(window.__TVBOX__) return;
+window.__TVBOX__=true;
+
+function send(u){
+
+ if(!u) return;
+
+ try{
+
+   u=u.toString();
+
+   if(
+      u.indexOf(".m3u8")!=-1 ||
+      u.indexOf(".mpd")!=-1 ||
+      u.indexOf(".ts")!=-1
+   ){
+
+      Android.onVideo(u);
+
+   }
+
+ }catch(e){}
+
+}
+
+function scan(obj){
+
+ try{
+
+   if(!obj) return;
+
+   if(typeof obj==="string"){
+
+      send(obj);
+
+      var r=obj.match(/https?:\/\/[^'" ]+/g);
+
+      if(r){
+
+         r.forEach(send);
+
+      }
+
+   }
+
+ }catch(e){}
+
+}
+
+var oldFetch=window.fetch;
+
+window.fetch=function(){
+
+   return oldFetch.apply(this,arguments).then(function(resp){
+
+      try{
+
+          send(resp.url);
+
+      }catch(e){}
+
+      try{
+
+         resp.clone().text().then(scan);
+
+      }catch(e){}
+
+      return resp;
+
+   });
+
+};
+
+var open=XMLHttpRequest.prototype.open;
+
+XMLHttpRequest.prototype.open=function(){
+
+   this._url=arguments[1];
+
+   return open.apply(this,arguments);
+
+};
+
+var sendOld=XMLHttpRequest.prototype.send;
+
+XMLHttpRequest.prototype.send=function(){
+
+   this.addEventListener("readystatechange",()=>{
+
+      try{
+
+          send(this.responseURL);
+
+      }catch(e){}
+
+      try{
+
+         if(this.readyState==4){
+
+            scan(this.responseText);
+
+         }
+
+      }catch(e){}
+
+   });
+
+   return sendOld.apply(this,arguments);
+
+};
+
+var src=HTMLMediaElement.prototype;
+
+var desc=Object.getOwnPropertyDescriptor(src,"src");
+
+if(desc){
+
+Object.defineProperty(src,"src",{
+
+set:function(v){
+
+ send(v);
+
+ desc.set.call(this,v);
+
+},
+
+get:desc.get
+
+});
+
+}
+
+var append=Element.prototype.appendChild;
+
+Element.prototype.appendChild=function(el){
+
+ try{
+
+   if(el){
+
+      if(el.src) send(el.src);
+
+      if(el.href) send(el.href);
+
+   }
+
+ }catch(e){}
+
+ return append.call(this,el);
+
+};
+
+setInterval(function(){
+
+ try{
+
+   document.querySelectorAll("video").forEach(function(v){
+
+      if(v.src) send(v.src);
+
+      if(v.currentSrc) send(v.currentSrc);
+
+   });
+
+ }catch(e){}
+
+},500);
+
+setInterval(function(){
+
+ try{
+
+    if(window.player){
+
+       if(window.player.options){
+
+          send(window.player.options.source);
+
+       }
+
+    }
+
+ }catch(e){}
+
+},500);
+
+setInterval(function(){
+
+ try{
+
+    if(window.Clappr){
+
+        var old=Clappr.Player;
+
+        Clappr.Player=function(o){
+
+            try{
+
+               send(o.source);
+
+               send(o.src);
+
+            }catch(e){}
+
+            return new old(o);
+
+        }
+
+    }
+
+ }catch(e){}
+
+},500);
+
+setInterval(function(){
+
+ try{
+
+    if(window.Hls){
+
+       var oldLoad=Hls.prototype.loadSource;
+
+       if(!Hls.prototype.__patched){
+
+          Hls.prototype.__patched=true;
+
+          Hls.prototype.loadSource=function(u){
+
+             send(u);
+
+             return oldLoad.call(this,u);
+
+          };
+
+       }
+
+    }
+
+ }catch(e){}
+
+},500);
+
+})();
+"""
+
+    web.evaluateJavascript(js, null)
+
+}
 
     override fun onDestroy() {
         web.destroy()
