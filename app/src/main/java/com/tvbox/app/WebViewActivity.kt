@@ -28,14 +28,12 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.LinearLayoutManager
 
 class WebViewActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private lateinit var insets: WindowInsetsControllerCompat
-    private lateinit var webLoader: android.widget.ProgressBar
+    private lateinit var loading: android.widget.ProgressBar
     private lateinit var blackShield: View
     private var lastMainUrl: String? = null
 
@@ -131,7 +129,7 @@ overlay.setOnClickListener {
     fecharMenu()
 }
 
-        webLoader = findViewById(R.id.webLoader)
+        loading = findViewById(R.id.loading)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val initialUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
@@ -276,13 +274,13 @@ overlay.setOnClickListener {
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
-                webLoader.visibility = View.VISIBLE
+                loading.visibility = View.VISIBLE
                 if (!url.isNullOrBlank()) lastMainUrl = url
             }
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
-                webLoader.visibility = View.GONE
+                loading.visibility = View.GONE
                 if (!isYoutubeMode) {
                     if (blockReady.get()) injectAdShieldJS() else injectCoreShieldJS(emptyList())
                 }
@@ -445,7 +443,7 @@ if (isMediaUrl(url)) return null
             }
 
             private fun showBlackShieldAndDialog(view: WebView?) {
-                webLoader.visibility = View.GONE
+                loading.visibility = View.GONE
                 showBlank(view)
                 blackShield.visibility = View.VISIBLE
                 showOfflineDialog {
@@ -775,8 +773,7 @@ operatorDialog?.setOnDismissListener {
 
 operatorDialog?.setOnShowListener {
 
-    val c = getColor(R.color.menuColor)
-
+    val c = Color.WHITE
     operatorDialog?.getButton(AlertDialog.BUTTON_POSITIVE)
         ?.setTextColor(c)
 
@@ -825,7 +822,7 @@ operatorDialog?.show()
 }
             .create()
         d.setOnShowListener {
-            val c = getColor(R.color.menuColor)
+            val c = Color.WHITE
             d.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(c)
             d.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(c)
         }
@@ -871,7 +868,7 @@ private fun carregarCanal(channel: Channel) {
     playerOpened = false
     captureM3u8 = channel.abrir.equals("sim", true)
 
-    webLoader.visibility = View.VISIBLE
+    loading.visibility = View.VISIBLE
 
     web.stopLoading()
     web.loadUrl("about:blank")
