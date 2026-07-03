@@ -1,23 +1,38 @@
 package com.tvbox.app
 
-import org.json.JSONObject
+import org.json.JSONArray
 
 class JsonParser {
 
-    fun parse(json: String): Channel? {
-        return try {
+    fun parse(json: String): List<Channel> {
 
-            val obj = JSONObject(json)
+        val lista = mutableListOf<Channel>()
 
-            Channel(
-                name = obj.getString("name"),
-                abrir = obj.getString("abrir"),
-                tipo = obj.getString("tipo"),
-                url = obj.getString("url")
-            )
+        try {
+
+            val array = JSONArray(json)
+
+            for (i in 0 until array.length()) {
+
+                val obj = array.getJSONObject(i)
+
+                lista.add(
+
+                    Channel(
+                        name = obj.getString("name"),
+                        abrir = obj.getString("abrir"),
+                        tipo = obj.getString("tipo"),
+                        url = obj.getString("url")
+                    )
+
+                )
+
+            }
 
         } catch (e: Exception) {
-            null
+            e.printStackTrace()
         }
+
+        return lista
     }
 }
