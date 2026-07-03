@@ -50,18 +50,12 @@ channelList.layoutManager = LinearLayoutManager(this)
 
 adapter = ChannelAdapter(emptyList()) { channel ->
 
-    overlay.visibility = View.GONE
-    channelList.visibility = View.GONE
-
-    playerOpened = false
-
-    capturarM3u8 = channel.abrir.equals("sim", true)
-
-    web.loadUrl(channel.url)
+    carregarCanal(channel)
 
 }
 
 channelList.adapter = adapter
+channelList.translationX = -1000f
 
         val url = intent.getStringExtra("url") ?: ""
 
@@ -201,12 +195,13 @@ btnMenu.setOnClickListener {
 
     carregarLista()
 
-}
-
-overlay.setOnClickListener {
-
-    overlay.visibility = View.GONE
-    channelList.visibility = View.GONE
+    btnMenu.animate()
+        .alpha(0f)
+        .setDuration(150)
+        .withEndAction {
+            btnMenu.visibility = View.GONE
+        }
+        .start()
 
 }
 
@@ -232,6 +227,11 @@ private fun carregarLista() {
             overlay.visibility = View.VISIBLE
             channelList.visibility = View.VISIBLE
 
+						channelList.animate()
+    .translationX(0f)
+    .setDuration(220)
+    .start()
+
         }
 
     }.start()
@@ -239,10 +239,17 @@ private fun carregarLista() {
 }
 
 
+overlay.setOnClickListener {
+
+    fecharMenu()
+
+}
+
+
+
 private fun carregarCanal(channel: Channel) {
 
-    overlay.visibility = View.GONE
-    channelList.visibility = View.GONE
+    fecharMenu()
 
     playerOpened = false
 
@@ -251,9 +258,17 @@ private fun carregarCanal(channel: Channel) {
     loading.visibility = View.VISIBLE
 
     web.stopLoading()
+
+    web.loadUrl("about:blank")
+
     web.clearHistory()
 
-    web.loadUrl(channel.url)
+    web.postDelayed({
+
+        web.loadUrl(channel.url)
+
+    }, 150)
+
 }
 
 
@@ -273,6 +288,8 @@ fun onVideo(url: String) {
     }
 
     fun openPlayer(mediaUrl: String) {
+
+			fecharMenu()
 
         if (playerOpened) return
 
@@ -316,6 +333,31 @@ fun onVideo(url: String) {
 
         finish()
     }
+
+
+private fun fecharMenu() {
+
+    channelList.animate()
+        .translationX(-channelList.width.toFloat())
+        .setDuration(220)
+        .withEndAction {
+
+            channelList.visibility = View.GONE
+            overlay.visibility = View.GONE
+
+            btnMenu.visibility = View.VISIBLE
+
+            btnMenu.alpha = 0f
+
+            btnMenu.animate()
+                .alpha(1f)
+                .setDuration(150)
+                .start()
+
+        }
+        .start()
+}
+
 
     private fun injectJavascript() {
 
