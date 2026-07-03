@@ -183,12 +183,34 @@ private fun carregarCanal(channel: Channel) {
     player?.release()
     player = null
 
-    startActivity(
-        Intent(this, WebViewActivity::class.java).apply {
-            putExtra("url", channel.url)
-            putExtra("abrir", channel.abrir)
-        }
-    )
+    if (channel.tipo.equals("m3u8", true)) {
+
+        startActivity(
+            Intent(this, PlayerActivity::class.java).apply {
+
+                putExtra("url", channel.url)
+                putExtra("cookie", "")
+                putExtra("referer", "")
+                putExtra("ua", "")
+                putExtra("origin", "")
+
+                putExtra("voltarUrl", "")
+                putExtra("voltarAbrir", "nao")
+            }
+        )
+
+    } else {
+
+        startActivity(
+            Intent(this, WebViewActivity::class.java).apply {
+
+                putExtra("url", channel.url)
+                putExtra("abrir", channel.abrir)
+
+            }
+        )
+
+    }
 
     finish()
 }
