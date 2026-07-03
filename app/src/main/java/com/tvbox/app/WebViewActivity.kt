@@ -274,37 +274,36 @@ override fun onReceivedSslError(
 
 
             override fun shouldInterceptRequest(
-						
-                view: WebView,
-                request: WebResourceRequest
-            ): android.webkit.WebResourceResponse? {
+    view: WebView,
+    request: WebResourceRequest
+): WebResourceResponse? {
 
-							log("REQ -> ${request.url}")
+    log("REQ -> ${request.url}")
 
-                val mediaUrl = request.url.toString()
+    if (request.isForMainFrame)
+        return null
 
-                if (capturarM3u8 && !playerOpened) {
+    val mediaUrl = request.url.toString()
 
-                    if (
-                        mediaUrl.contains(".m3u8", true) ||
-                        mediaUrl.contains(".mpd", true) ||
-                        mediaUrl.contains(".ts?", true) ||
-mediaUrl.endsWith(".ts", true)
-                    ) {
+    if (capturarM3u8 && !playerOpened) {
 
-                        runOnUiThread {
-                            openPlayer(mediaUrl)
-                        }
+        if (
+            mediaUrl.contains(".m3u8", true) ||
+            mediaUrl.contains(".mpd", true) ||
+            mediaUrl.contains(".ts?", true) ||
+            mediaUrl.endsWith(".ts", true)
+        ) {
 
-                    }
-                }
-
-                return super.shouldInterceptRequest(
-                    view,
-                    request
-                )
+            runOnUiThread {
+                openPlayer(mediaUrl)
             }
+
+            return null
         }
+    }
+
+    return null
+}
 
 btnMenu.setOnClickListener {
 
