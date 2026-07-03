@@ -417,3 +417,4 @@ setInterval(function(){
         web.destroy()
         super.onDestroy()
     }
+}
