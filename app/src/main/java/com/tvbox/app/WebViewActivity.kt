@@ -141,56 +141,15 @@ capturarM3u8 = abrir.equals("sim", true)
                 mediaUrl.contains(".ts?", true) ||
                 mediaUrl.endsWith(".ts", true)
             ) {
-
                 runOnUiThread {
                     openPlayer(mediaUrl)
                 }
-
             }
         }
 
         return super.shouldInterceptRequest(view, request)
     }
 }
-
-            override fun onPageFinished(
-                view: WebView,
-                url: String
-            ) {
-                loading.visibility = View.GONE
-
-                injectJavascript()
-            }
-
-            override fun shouldInterceptRequest(
-                view: WebView,
-                request: WebResourceRequest
-            ): android.webkit.WebResourceResponse? {
-
-                val mediaUrl = request.url.toString()
-
-                if (capturarM3u8 && !playerOpened) {
-
-                    if (
-                        mediaUrl.contains(".m3u8", true) ||
-                        mediaUrl.contains(".mpd", true) ||
-                        mediaUrl.contains(".ts?", true) ||
-mediaUrl.endsWith(".ts", true)
-                    ) {
-
-                        runOnUiThread {
-                            openPlayer(mediaUrl)
-                        }
-
-                    }
-                }
-
-                return super.shouldInterceptRequest(
-                    view,
-                    request
-                )
-            }
-        }
 
 btnMenu.setOnClickListener {
 
