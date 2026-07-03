@@ -304,7 +304,7 @@ override fun onReceivedSslError(
 
     return null
 }
-
+}
 btnMenu.setOnClickListener {
 
     carregarLista()
