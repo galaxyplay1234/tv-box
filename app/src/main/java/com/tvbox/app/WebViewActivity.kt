@@ -79,7 +79,8 @@ class WebViewActivity : AppCompatActivity() {
                     if (
                         mediaUrl.contains(".m3u8", true) ||
                         mediaUrl.contains(".mpd", true) ||
-                        mediaUrl.contains(".ts", true)
+                        mediaUrl.contains(".ts?", true) ||
+mediaUrl.endsWith(".ts", true)
                     ) {
 
                         runOnUiThread {
