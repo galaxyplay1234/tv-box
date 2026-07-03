@@ -32,6 +32,9 @@ private val parser = JsonParser()
 
     private var playerOpened = false
 		private var capturarM3u8 = true
+		
+private var ultimaPlaylist = ""
+private var abrirRunnable: Runnable? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +103,22 @@ capturarM3u8 = abrir.equals("sim", true)
     ): Boolean {
         return false
     }
+
+    override fun onPermissionRequest(request: android.webkit.PermissionRequest?) {
+
+        runOnUiThread {
+
+            request?.grant(request.resources)
+
+        }
+
+    }
+
+    override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+
+        return true
+
+    }
 }
 
         web.addJavascriptInterface(
@@ -156,34 +175,52 @@ capturarM3u8 = abrir.equals("sim", true)
     }
 
     override fun shouldInterceptRequest(
-        view: WebView,
-        request: WebResourceRequest
-    ): android.webkit.WebResourceResponse? {
+    view: WebView,
+    request: WebResourceRequest
+): android.webkit.WebResourceResponse? {
 
-        val url = request.url.toString()
+    val url = request.url.toString()
 
-        if (
-            capturarM3u8 &&
-            !playerOpened &&
-            (
-                url.contains(".m3u8", true) ||
-                url.contains("__index.m3u8", true)
-            )
-        ) {
+    if (!capturarM3u8 || playerOpened) {
+        return super.shouldInterceptRequest(view, request)
+    }
 
-            playerOpened = true
+    val lower = url.lowercase()
 
-            runOnUiThread {
+    val ehPlaylist =
+        lower.contains(".m3u8") ||
+        lower.contains(".m3u8?") ||
+        lower.contains(".m3u8&") ||
+        lower.contains("__index.m3u8") ||
+        lower.contains(".mpd")
 
-                openPlayer(url)
+    if (ehPlaylist) {
+
+        ultimaPlaylist = url
+
+        abrirRunnable?.let {
+            web.removeCallbacks(it)
+        }
+
+        abrirRunnable = Runnable {
+
+            if (!playerOpened && ultimaPlaylist.isNotEmpty()) {
+
+                playerOpened = true
+
+                openPlayer(ultimaPlaylist)
 
             }
 
         }
 
-        return super.shouldInterceptRequest(view, request)
+        web.postDelayed(abrirRunnable!!, 400)
 
     }
+
+    return super.shouldInterceptRequest(view, request)
+
+}
 
 }
 
@@ -365,17 +402,17 @@ private fun fecharMenu() {
     val js = """
 (function(){
 
-// window.open = function(){
-//     return null;
-// };
+window.open = function(){
+    return null;
+};
 
-// window.close = function(){};
+window.close = function(){};
 
-// Object.defineProperty(window, "opener", {
-//     get: function(){
-//         return null;
-//     }
-// });
+Object.defineProperty(window, "opener", {
+    get: function(){
+        return null;
+    }
+});
 
 
 if(window.__TVBOX__) return;
@@ -391,8 +428,8 @@ function send(u){
 
    if(
       u.indexOf(".m3u8")!=-1 ||
-      u.indexOf(".mpd")!=-1 ||
-      u.indexOf(".ts")!=-1
+u.indexOf("__index.m3u8")!=-1 ||
+u.indexOf(".mpd")!=-1
    ){
 
       Android.onVideo(u);
