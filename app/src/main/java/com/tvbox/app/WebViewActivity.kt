@@ -108,6 +108,22 @@ if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
     ): Boolean {
         return false
     }
+
+    override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+        request.grant(request.resources)
+    }
+
+    override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+        android.util.Log.d(
+            "TVBOX",
+            "${message.message()} (${message.sourceId()}:${message.lineNumber()})"
+        )
+        return true
+    }
+
+    override fun getDefaultVideoPoster(): android.graphics.Bitmap? {
+        return null
+    }
 }
 
         web.addJavascriptInterface(
