@@ -33,23 +33,43 @@ class WebViewActivity : AppCompatActivity() {
         val url = intent.getStringExtra("url") ?: ""
 
         with(web.settings) {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            allowFileAccess = true
-            allowContentAccess = true
-            mediaPlaybackRequiresUserGesture = false
-            loadsImagesAutomatically = true
-            javaScriptCanOpenWindowsAutomatically = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            userAgentString =
-                "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
-        }
+    javaScriptEnabled = true
+    domStorageEnabled = true
+    databaseEnabled = true
+    allowFileAccess = true
+    allowContentAccess = true
+    mediaPlaybackRequiresUserGesture = false
+    loadsImagesAutomatically = true
+
+    builtInZoomControls = false
+    displayZoomControls = false
+    setSupportZoom(false)
+    useWideViewPort = false
+    loadWithOverviewMode = false
+
+    setSupportMultipleWindows(false)
+    javaScriptCanOpenWindowsAutomatically = false
+
+    mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+
+    userAgentString =
+        "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+}
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+
+    override fun onCreateWindow(
+        view: WebView?,
+        isDialog: Boolean,
+        isUserGesture: Boolean,
+        resultMsg: android.os.Message?
+    ): Boolean {
+        return false
+    }
+}
 
         web.addJavascriptInterface(
             JsBridge(),
@@ -57,6 +77,55 @@ class WebViewActivity : AppCompatActivity() {
         )
 
         web.webViewClient = object : WebViewClient() {
+
+    override fun shouldOverrideUrlLoading(
+
+        view: WebView,
+
+        request: WebResourceRequest
+
+    ): Boolean {
+
+        val url = request.url.toString().lowercase()
+
+        val blocked = listOf(
+
+            "doubleclick.net",
+
+            "googlesyndication.com",
+
+            "googleadservices.com",
+
+            "adservice.google",
+
+            "adsystem.com",
+
+            "popads.net",
+
+            "propellerads.com",
+
+            "adsterra.com",
+
+            "onclick",
+
+            "popunder",
+
+            "exoclick",
+
+            "trafficstars",
+
+            "hilltopads"
+
+        )
+
+        if (blocked.any { url.contains(it) }) {
+
+            return true
+
+        }
+
+        return false
+}
 
             override fun onPageFinished(
                 view: WebView,
