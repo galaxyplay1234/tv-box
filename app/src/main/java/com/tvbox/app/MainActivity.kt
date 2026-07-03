@@ -54,14 +54,15 @@ class MainActivity : Activity() {
 
                     "player" -> {
 
-                        startActivity(
-                            Intent(this, WebViewActivity::class.java).apply {
-                                putExtra("url", channel.url)
-                            }
-                        )
+    startActivity(
+        Intent(this, WebViewActivity::class.java).apply {
+            putExtra("url", channel.url)
+            putExtra("abrir", channel.abrir)
+        }
+    )
 
-                        finish()
-                    }
+    finish()
+}
 
                     else -> {
                         finish()
