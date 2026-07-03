@@ -8,7 +8,7 @@
         android:hardwareAccelerated="true"
         android:label="TV Box"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        android:theme="@style/Theme.TVBox"
 
         <activity
             android:name=".MainActivity"
