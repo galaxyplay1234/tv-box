@@ -15,8 +15,6 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import android.graphics.Bitmap
-import android.webkit.WebResourceResponse
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -32,22 +30,6 @@ private val parser = JsonParser()
     private lateinit var web: WebView
     private lateinit var loading: View
 
-private lateinit var logView: android.widget.TextView
-
-private fun log(msg: String) {
-    runOnUiThread {
-        android.util.Log.d("TVBOX", msg)
-
-        if (::logView.isInitialized) {
-            logView.append(msg + "\n")
-
-            if (logView.lineCount > 25) {
-                logView.text = logView.text.takeLast(4000)
-            }
-        }
-    }
-}
-
     private var playerOpened = false
 		private var capturarM3u8 = true
 
@@ -59,23 +41,6 @@ private fun log(msg: String) {
 
         web = findViewById(R.id.web)
         loading = findViewById(R.id.loading)
-
-
-logView = android.widget.TextView(this).apply {
-    setBackgroundColor(0xCC000000.toInt())
-    setTextColor(android.graphics.Color.GREEN)
-    textSize = 10f
-    setPadding(8,8,8,8)
-}
-
-addContentView(
-    logView,
-    android.widget.FrameLayout.LayoutParams(
-        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-        400,
-        android.view.Gravity.BOTTOM
-    )
-)
 
 			btnMenu = findViewById(R.id.btnMenu)
 overlay = findViewById(R.id.overlay)
@@ -149,11 +114,12 @@ if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
     }
 
     override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
-
-    log("JS -> ${message.message()}")
-
-    return true
-}
+        android.util.Log.d(
+            "TVBOX",
+            "${message.message()} (${message.sourceId()}:${message.lineNumber()})"
+        )
+        return true
+    }
 
     override fun getDefaultVideoPoster(): android.graphics.Bitmap? {
         return null
@@ -213,99 +179,44 @@ return false
 }
 
             override fun onPageFinished(
-    view: WebView,
-    url: String
-) {
+                view: WebView,
+                url: String
+            ) {
+                loading.visibility = View.GONE
 
-    log("PAGE FINISHED")
-    log(url)
-
-    loading.visibility = View.GONE
-
-    injectJavascript()
-}
-
-override fun onPageStarted(
-    view: WebView?,
-    url: String?,
-    favicon: android.graphics.Bitmap?
-) {
-    super.onPageStarted(view, url, favicon)
-
-    log("PAGE START")
-    log(url ?: "")
-}
-
-
-override fun onReceivedError(
-    view: WebView,
-    request: WebResourceRequest,
-    error: android.webkit.WebResourceError
-) {
-
-    log("ERROR")
-    log(error.description.toString())
-}
-
-
-
-override fun onReceivedHttpError(
-    view: WebView,
-    request: WebResourceRequest,
-    errorResponse: android.webkit.WebResourceResponse
-) {
-
-    log("HTTP ${errorResponse.statusCode}")
-    log(request.url.toString())
-}
-
-
-
-override fun onReceivedSslError(
-    view: WebView,
-    handler: android.webkit.SslErrorHandler,
-    error: android.net.http.SslError
-) {
-
-    log("SSL ERROR")
-    log(error.toString())
-
-    handler.proceed()
-}
-
-
-            override fun shouldInterceptRequest(
-    view: WebView,
-    request: WebResourceRequest
-): WebResourceResponse? {
-
-    log("REQ -> ${request.url}")
-
-    if (request.isForMainFrame)
-        return null
-
-    val mediaUrl = request.url.toString()
-
-    if (capturarM3u8 && !playerOpened) {
-
-        if (
-            mediaUrl.contains(".m3u8", true) ||
-            mediaUrl.contains(".mpd", true) ||
-            mediaUrl.contains(".ts?", true) ||
-            mediaUrl.endsWith(".ts", true)
-        ) {
-
-            runOnUiThread {
-                openPlayer(mediaUrl)
+                injectJavascript()
             }
 
-            return null
-        }
-    }
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): android.webkit.WebResourceResponse? {
 
-    return null
-}
-}
+                val mediaUrl = request.url.toString()
+
+                if (capturarM3u8 && !playerOpened) {
+
+                    if (
+                        mediaUrl.contains(".m3u8", true) ||
+                        mediaUrl.contains(".mpd", true) ||
+                        mediaUrl.contains(".ts?", true) ||
+mediaUrl.endsWith(".ts", true)
+                    ) {
+
+                        runOnUiThread {
+                            openPlayer(mediaUrl)
+                        }
+
+                    }
+                }
+
+                return super.shouldInterceptRequest(
+                    view,
+                    request
+                )
+            }
+        }
+
 btnMenu.setOnClickListener {
 
     carregarLista()
