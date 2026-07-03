@@ -417,3 +417,9 @@ private fun fecharMenu() {
 
     web.evaluateJavascript(js, null)
 }
+
+override fun onDestroy() {
+    web.destroy()
+    super.onDestroy()
+}
+}
