@@ -15,6 +15,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.view.WindowManager
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -37,9 +38,12 @@ private val parser = JsonParser()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+				window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         setContentView(R.layout.activity_webview)
 
         web = findViewById(R.id.web)
+				web.keepScreenOn = true
         loading = findViewById(R.id.loading)
 
 			btnMenu = findViewById(R.id.btnMenu)
