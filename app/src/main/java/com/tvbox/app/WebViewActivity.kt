@@ -78,10 +78,18 @@ capturarM3u8 = abrir.equals("sim", true)
     useWideViewPort = false
     loadWithOverviewMode = false
 
-    setSupportMultipleWindows(false)
-    javaScriptCanOpenWindowsAutomatically = false
+    setSupportMultipleWindows(true)
+javaScriptCanOpenWindowsAutomatically = true
 
     mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+		cacheMode = WebSettings.LOAD_DEFAULT
+
+allowFileAccessFromFileURLs = true
+allowUniversalAccessFromFileURLs = true
+
+if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+    safeBrowsingEnabled = false
+}
 
     userAgentString =
         "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
