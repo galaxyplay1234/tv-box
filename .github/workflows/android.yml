@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
@@ -24,8 +23,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Release APK
-        run: gradle assembleRelease
+      - name: Generate Temporary Keystore
+        run: |
+          keytool -genkeypair \
+            -alias tvbox \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -keystore temp.jks \
+            -storepass android \
+            -keypass android \
+            -dname "CN=TV Box,O=TV Box,C=BR"
+
+      - name: Build Signed Release APK
+        run: |
+          gradle assembleRelease \
+            -Pandroid.injected.signing.store.file=temp.jks \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=tvbox \
+            -Pandroid.injected.signing.key.password=android
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
