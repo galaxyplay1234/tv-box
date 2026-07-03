@@ -4,11 +4,15 @@ import android.app.Activity
 import android.os.Bundle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
+import kotlin.concurrent.thread
 
 @UnstableApi
 class MainActivity : Activity() {
 
     private lateinit var playerManager: PlayerManager
+    private val apiClient = ApiClient()
+    private val parser = JsonParser()
+    private val extractor = Extractor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,9 +24,33 @@ class MainActivity : Activity() {
         playerManager = PlayerManager(this)
         playerManager.initialize(playerView)
 
-        // Em breve vamos buscar a API aqui.
-        // Por enquanto pode testar com um M3U8 fixo:
-        // playerManager.play("https://...")
+        carregarCanal()
+    }
+
+    private fun carregarCanal() {
+
+        thread {
+
+            val json = apiClient.get(Constants.API_URL)
+
+            if (json != null) {
+
+                val channel = parser.parse(json)
+
+                if (channel != null) {
+
+                    var url = channel.url
+
+                    if (channel.tipo == "player") {
+                        url = extractor.extract(url)
+                    }
+
+                    runOnUiThread {
+                        playerManager.play(url)
+                    }
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
