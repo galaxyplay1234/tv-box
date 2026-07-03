@@ -13,8 +13,19 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class WebViewActivity : AppCompatActivity() {
+
+		private lateinit var btnMenu: View
+private lateinit var overlay: View
+private lateinit var channelList: RecyclerView
+
+private lateinit var adapter: ChannelAdapter
+
+private val apiClient = ApiClient()
+private val parser = JsonParser()
 
     private lateinit var web: WebView
     private lateinit var loading: View
@@ -30,6 +41,27 @@ class WebViewActivity : AppCompatActivity() {
 
         web = findViewById(R.id.web)
         loading = findViewById(R.id.loading)
+
+			btnMenu = findViewById(R.id.btnMenu)
+overlay = findViewById(R.id.overlay)
+channelList = findViewById(R.id.channelList)
+
+channelList.layoutManager = LinearLayoutManager(this)
+
+adapter = ChannelAdapter(emptyList()) { channel ->
+
+    overlay.visibility = View.GONE
+    channelList.visibility = View.GONE
+
+    playerOpened = false
+
+    capturarM3u8 = channel.abrir.equals("sim", true)
+
+    web.loadUrl(channel.url)
+
+}
+
+channelList.adapter = adapter
 
         val url = intent.getStringExtra("url") ?: ""
 
@@ -165,8 +197,65 @@ mediaUrl.endsWith(".ts", true)
             }
         }
 
+btnMenu.setOnClickListener {
+
+    carregarLista()
+
+}
+
+overlay.setOnClickListener {
+
+    overlay.visibility = View.GONE
+    channelList.visibility = View.GONE
+
+}
+
         web.loadUrl(url)
     }
+
+private fun carregarLista() {
+
+    Thread {
+
+        val json = apiClient.get(
+            Constants.API_URL + "?t=" + System.currentTimeMillis()
+        )
+
+        if (json == null) return@Thread
+
+        val canais = parser.parse(json)
+
+        runOnUiThread {
+
+            adapter.update(canais)
+
+            overlay.visibility = View.VISIBLE
+            channelList.visibility = View.VISIBLE
+
+        }
+
+    }.start()
+
+}
+
+
+private fun carregarCanal(channel: Channel) {
+
+    overlay.visibility = View.GONE
+    channelList.visibility = View.GONE
+
+    playerOpened = false
+
+    capturarM3u8 = channel.abrir.equals("sim", true)
+
+    loading.visibility = View.VISIBLE
+
+    web.stopLoading()
+    web.clearHistory()
+
+    web.loadUrl(channel.url)
+}
+
 
     inner class JsBridge {
 
