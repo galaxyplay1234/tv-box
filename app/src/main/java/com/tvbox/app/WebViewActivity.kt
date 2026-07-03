@@ -79,52 +79,46 @@ class WebViewActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
 
     override fun shouldOverrideUrlLoading(
+    view: WebView,
+    request: WebResourceRequest
+): Boolean {
 
-        view: WebView,
+    val url = request.url.toString()
 
-        request: WebResourceRequest
+    // Bloqueia intents externas
+    if (
+        url.startsWith("intent://") ||
+        url.startsWith("market://") ||
+        url.startsWith("tel:") ||
+        url.startsWith("sms:") ||
+        url.startsWith("mailto:")
+    ) {
+        return true
+    }
 
-    ): Boolean {
+    val currentHost = try {
+        Uri.parse(web.url ?: "").host ?: ""
+    } catch (_: Exception) {
+        ""
+    }
 
-        val url = request.url.toString().lowercase()
+    val newHost = try {
+        request.url.host ?: ""
+    } catch (_: Exception) {
+        ""
+    }
 
-        val blocked = listOf(
+    // Se tentar sair do site do player, bloqueia
+    if (
+        currentHost.isNotEmpty() &&
+        newHost.isNotEmpty() &&
+        !newHost.equals(currentHost, true) &&
+        !newHost.endsWith(".$currentHost", true)
+    ) {
+        return true
+    }
 
-            "doubleclick.net",
-
-            "googlesyndication.com",
-
-            "googleadservices.com",
-
-            "adservice.google",
-
-            "adsystem.com",
-
-            "popads.net",
-
-            "propellerads.com",
-
-            "adsterra.com",
-
-            "onclick",
-
-            "popunder",
-
-            "exoclick",
-
-            "trafficstars",
-
-            "hilltopads"
-
-        )
-
-        if (blocked.any { url.contains(it) }) {
-
-            return true
-
-        }
-
-        return false
+    return false
 }
 
             override fun onPageFinished(
@@ -231,6 +225,19 @@ mediaUrl.endsWith(".ts", true)
 
     val js = """
 (function(){
+
+window.open = function(){
+    return null;
+};
+
+window.close = function(){};
+
+Object.defineProperty(window, "opener", {
+    get: function(){
+        return null;
+    }
+});
+
 
 if(window.__TVBOX__) return;
 window.__TVBOX__=true;
@@ -471,9 +478,57 @@ setInterval(function(){
 
     }
 
- }catch(e){}
+}catch(e){}
 
 },500);
+
+document.addEventListener("click", function(e){
+
+    var el = e.target;
+
+    while(el && el.tagName !== "A"){
+        el = el.parentElement;
+    }
+
+    if(!el) return;
+
+    var href = el.href || "";
+
+    if(!href) return;
+
+    try{
+
+        var current = location.host;
+        var target = new URL(href, location.href).host;
+
+        if(current !== target){
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            e.stopPropagation();
+
+            return false;
+
+        }
+
+    }catch(err){}
+
+}, true);
+
+document.querySelectorAll("a[target='_blank']").forEach(function(a){
+    a.removeAttribute("target");
+});
+
+new MutationObserver(function(){
+
+    document.querySelectorAll("a[target='_blank']").forEach(function(a){
+        a.removeAttribute("target");
+    });
+
+}).observe(document.documentElement,{
+    childList:true,
+    subtree:true
+});
 
 })();
 """
