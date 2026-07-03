@@ -32,6 +32,10 @@ class WebViewActivity : AppCompatActivity() {
 
         val url = intent.getStringExtra("url") ?: ""
 
+val abrir = intent.getStringExtra("abrir") ?: "sim"
+
+val capturarM3u8 = abrir.equals("sim", true)
+
         with(web.settings) {
     javaScriptEnabled = true
     domStorageEnabled = true
@@ -137,7 +141,7 @@ class WebViewActivity : AppCompatActivity() {
 
                 val mediaUrl = request.url.toString()
 
-                if (!playerOpened) {
+                if (capturarM3u8 && !playerOpened) {
 
                     if (
                         mediaUrl.contains(".m3u8", true) ||
@@ -166,14 +170,16 @@ mediaUrl.endsWith(".ts", true)
     inner class JsBridge {
 
         @JavascriptInterface
-        fun onVideo(url: String) {
+fun onVideo(url: String) {
 
-            runOnUiThread {
+    if (!capturarM3u8) return
 
-                openPlayer(url)
+    runOnUiThread {
 
-            }
-        }
+        openPlayer(url)
+
+    }
+}
     }
 
     fun openPlayer(mediaUrl: String) {
