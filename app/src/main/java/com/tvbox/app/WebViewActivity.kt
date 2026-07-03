@@ -110,44 +110,47 @@ capturarM3u8 = abrir.equals("sim", true)
         web.webViewClient = object : WebViewClient() {
 
     override fun shouldOverrideUrlLoading(
-    view: WebView,
-    request: WebResourceRequest
-): Boolean {
+        view: WebView,
+        request: WebResourceRequest
+    ): Boolean {
 
-    val url = request.url.toString()
+        return false
 
-    // Bloqueia intents externas
-    if (
-        url.startsWith("intent://") ||
-        url.startsWith("market://") ||
-        url.startsWith("tel:") ||
-        url.startsWith("sms:") ||
-        url.startsWith("mailto:")
+    }
+
+    override fun onPageFinished(
+        view: WebView,
+        url: String
     ) {
-        return true
+        loading.visibility = View.GONE
+        injectJavascript()
     }
 
-    val currentHost = try {
-        Uri.parse(web.url ?: "").host ?: ""
-    } catch (_: Exception) {
-        ""
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest
+    ): android.webkit.WebResourceResponse? {
+
+        val mediaUrl = request.url.toString()
+
+        if (capturarM3u8 && !playerOpened) {
+
+            if (
+                mediaUrl.contains(".m3u8", true) ||
+                mediaUrl.contains(".mpd", true) ||
+                mediaUrl.contains(".ts?", true) ||
+                mediaUrl.endsWith(".ts", true)
+            ) {
+
+                runOnUiThread {
+                    openPlayer(mediaUrl)
+                }
+
+            }
+        }
+
+        return super.shouldInterceptRequest(view, request)
     }
-
-    val newHost = try {
-        request.url.host ?: ""
-    } catch (_: Exception) {
-        ""
-    }
-
-    // Se tentar sair do site do player, bloqueia
-
-if (
-    currentHost.isNotEmpty() &&
-    newHost.isNotEmpty() &&
-    !newHost.equals(currentHost, true) &&
-    !newHost.endsWith(".$currentHost", true)
-) {
-    return true
 }
 
             override fun onPageFinished(
