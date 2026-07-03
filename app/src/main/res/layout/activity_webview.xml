@@ -40,7 +40,7 @@
     android:layout_margin="14dp"
     android:layout_gravity="top|start"
     android:background="#66000000"
-    android:src="@android:drawable/ic_menu_sort_by_size"
+    android:src="@android:drawable/ic_menu_more"
     android:tint="#B3FFFFFF"
     android:padding="12dp"/>
 
