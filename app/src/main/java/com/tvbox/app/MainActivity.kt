@@ -1,28 +1,17 @@
 package com.tvbox.app
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.PlayerView
 import kotlin.concurrent.thread
 
-@UnstableApi
 class MainActivity : Activity() {
 
-    private lateinit var playerManager: PlayerManager
     private val apiClient = ApiClient()
     private val parser = JsonParser()
-    private val extractor = Extractor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        setContentView(R.layout.activity_main)
-
-        val playerView = findViewById<PlayerView>(R.id.playerView)
-
-        playerManager = PlayerManager(this)
-        playerManager.initialize(playerView)
 
         carregarCanal()
     }
@@ -33,28 +22,49 @@ class MainActivity : Activity() {
 
             val json = apiClient.get(Constants.API_URL)
 
-            if (json != null) {
+            if (json == null) {
+                finish()
+                return@thread
+            }
 
-                val channel = parser.parse(json)
+            val channel = parser.parse(json)
 
-                if (channel != null) {
+            if (channel == null) {
+                finish()
+                return@thread
+            }
 
-                    var url = channel.url
+            runOnUiThread {
 
-                    if (channel.tipo == "player") {
-                        url = extractor.extract(url)
+                when (channel.tipo.lowercase()) {
+
+                    "m3u8" -> {
+
+                        startActivity(
+                            Intent(this, PlayerActivity::class.java).apply {
+                                putExtra("url", channel.url)
+                            }
+                        )
+
+                        finish()
                     }
 
-                    runOnUiThread {
-                        playerManager.play(url)
+                    "player" -> {
+
+                        startActivity(
+                            Intent(this, WebViewActivity::class.java).apply {
+                                putExtra("url", channel.url)
+                            }
+                        )
+
+                        finish()
+                    }
+
+                    else -> {
+                        finish()
                     }
                 }
             }
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        playerManager.release()
     }
 }
