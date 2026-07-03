@@ -8,16 +8,22 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import android.content.Intent
 
 class PlayerActivity : AppCompatActivity() {
 
-    private lateinit var playerView: PlayerView
+    private var voltarUrl = ""
+		private var voltarAbrir = "nao"
+
+		private lateinit var playerView: PlayerView
     private var player: ExoPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_player)
+				voltarUrl = intent.getStringExtra("voltarUrl") ?: ""
+				voltarAbrir = intent.getStringExtra("voltarAbrir") ?: "nao"
 
         playerView = findViewById(R.id.playerView)
 
@@ -76,4 +82,20 @@ class PlayerActivity : AppCompatActivity() {
         player = null
         super.onDestroy()
     }
+
+
+		override fun onBackPressed() {
+
+    player?.release()
+    player = null
+
+    startActivity(
+        Intent(this, WebViewActivity::class.java).apply {
+            putExtra("url", voltarUrl)
+            putExtra("abrir", voltarAbrir)
+        }
+    )
+
+    finish()
+		}
 }
