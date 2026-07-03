@@ -20,6 +20,7 @@ class WebViewActivity : AppCompatActivity() {
     private lateinit var loading: View
 
     private var playerOpened = false
+		private var capturarM3u8 = true
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
