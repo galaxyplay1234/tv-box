@@ -38,18 +38,14 @@ jobs:
             -keypass android \
             -dname "CN=TV Box,O=TV Box,C=BR"
 
-      - name: Verify Keystore
-        run: |
-          echo "Arquivos da pasta app:"
-          ls -la app
+      - name: Build Release APK
+        run: gradle assembleRelease
 
-      - name: Build Signed Release APK
-        run: |
-          gradle assembleRelease \
-            -Pandroid.injected.signing.store.file=app/temp.jks \
-            -Pandroid.injected.signing.store.password=android \
-            -Pandroid.injected.signing.key.alias=tvbox \
-            -Pandroid.injected.signing.key.password=android
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TV-Box
+          path: app/build/outputs/apk/release/*.apk
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
