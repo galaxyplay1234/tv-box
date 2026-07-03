@@ -210,7 +210,10 @@ return false
 
 }
 
-            override fun onPageFinished(view: WebView, url: String) {
+            override fun onPageFinished(
+    view: WebView,
+    url: String
+) {
 
     log("PAGE FINISHED")
     log(url)
@@ -222,11 +225,11 @@ return false
 
 override fun onPageStarted(
     view: WebView,
-    url: String,
-    favicon: android.graphics.Bitmap?
+    url: String?,
+    favicon: Bitmap?
 ) {
     log("PAGE START")
-    log(url)
+    log(url ?: "")
 }
 
 
@@ -268,10 +271,12 @@ override fun onReceivedSslError(
 
 
             override fun shouldInterceptRequest(
-						log("REQ -> ${request.url}")
+						
                 view: WebView,
                 request: WebResourceRequest
             ): android.webkit.WebResourceResponse? {
+
+							log("REQ -> ${request.url}")
 
                 val mediaUrl = request.url.toString()
 
