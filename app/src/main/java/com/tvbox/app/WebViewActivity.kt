@@ -285,22 +285,40 @@ private fun carregarCanal(channel: Channel) {
 
     playerOpened = false
 
+    // M3U8 direto
+    if (channel.tipo.equals("m3u8", true)) {
+
+        startActivity(
+            Intent(this, PlayerActivity::class.java).apply {
+
+                putExtra("url", channel.url)
+
+                putExtra("cookie", "")
+                putExtra("referer", "")
+                putExtra("ua", "")
+                putExtra("origin", "")
+
+                putExtra("voltarUrl", "")
+                putExtra("voltarAbrir", "nao")
+            }
+        )
+
+        finish()
+        return
+    }
+
+    // Player via WebView
     capturarM3u8 = channel.abrir.equals("sim", true)
 
     loading.visibility = View.VISIBLE
 
     web.stopLoading()
-
     web.loadUrl("about:blank")
-
     web.clearHistory()
 
     web.postDelayed({
-
         web.loadUrl(channel.url)
-
     }, 150)
-
 }
 
 
