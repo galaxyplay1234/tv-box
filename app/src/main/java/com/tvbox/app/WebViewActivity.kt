@@ -78,8 +78,8 @@ capturarM3u8 = abrir.equals("sim", true)
     useWideViewPort = false
     loadWithOverviewMode = false
 
-    setSupportMultipleWindows(true)
-javaScriptCanOpenWindowsAutomatically = true
+    setSupportMultipleWindows(false)
+javaScriptCanOpenWindowsAutomatically = false
 
     mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
 		cacheMode = WebSettings.LOAD_DEFAULT
