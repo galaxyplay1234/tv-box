@@ -3,8 +3,8 @@ package com.tvbox.app
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import kotlin.concurrent.thread
 import android.view.WindowManager
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
 
@@ -14,7 +14,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-			window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         carregarCanal()
     }
@@ -23,19 +23,26 @@ class MainActivity : Activity() {
 
         thread {
 
-            val json = apiClient.get(Constants.API_URL)
+            val json = apiClient.get(
+                Constants.API_URL + "?t=" + System.currentTimeMillis()
+            )
 
             if (json == null) {
                 finish()
                 return@thread
             }
 
-            val channel = parser.parse(json)
+            val channels = parser.parse(json)
 
-            if (channel == null) {
+            if (channels.isEmpty()) {
                 finish()
                 return@thread
             }
+
+            // Guarda a lista para usar no menu lateral
+            ChannelManager.channels = channels
+
+            val channel = channels.first()
 
             runOnUiThread {
 
@@ -54,19 +61,17 @@ class MainActivity : Activity() {
 
                     "player" -> {
 
-    startActivity(
-        Intent(this, WebViewActivity::class.java).apply {
-            putExtra("url", channel.url)
-            putExtra("abrir", channel.abrir)
-        }
-    )
+                        startActivity(
+                            Intent(this, WebViewActivity::class.java).apply {
+                                putExtra("url", channel.url)
+                                putExtra("abrir", channel.abrir)
+                            }
+                        )
 
-    finish()
-}
-
-                    else -> {
                         finish()
                     }
+
+                    else -> finish()
                 }
             }
         }
