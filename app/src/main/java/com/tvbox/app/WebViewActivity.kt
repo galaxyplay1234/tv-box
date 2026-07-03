@@ -324,10 +324,13 @@ fun onVideo(url: String) {
             ).apply {
 
                 putExtra("url", mediaUrl)
-                putExtra("cookie", cookie)
-                putExtra("referer", referer)
-                putExtra("ua", ua)
-                putExtra("origin", origin)
+putExtra("cookie", cookie)
+putExtra("referer", referer)
+putExtra("ua", ua)
+putExtra("origin", origin)
+
+putExtra("voltarUrl", web.url)
+putExtra("voltarAbrir", "nao")
 
             }
 
