@@ -28,7 +28,8 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
-
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.LinearLayoutManager
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -137,23 +138,7 @@ overlay.setOnClickListener {
         captureM3u8 =
     intent.getBooleanExtra("captureM3u8", false)
 
-if (
-    initialUrl.contains("youtube.com", true) ||
-    initialUrl.contains("youtu.be", true)
-) {
 
-    startActivity(
-        Intent(
-            this,
-            YoutubeWebViewActivity::class.java
-        ).apply {
-            putExtra("url", initialUrl)
-        }
-    )
-
-    finish()
-    return
-}
         val initHost = runCatching { Uri.parse(initialUrl).host?.lowercase(Locale.ROOT) }.getOrNull()
         allowHost = initHost
 
