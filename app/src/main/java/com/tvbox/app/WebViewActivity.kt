@@ -114,16 +114,45 @@ capturarM3u8 = abrir.equals("sim", true)
         request: WebResourceRequest
     ): Boolean {
 
-        return false
+        val uri = request.url
+        val url = uri.toString()
 
+        if (
+            url.startsWith("intent://") ||
+            url.startsWith("market://") ||
+            url.startsWith("mailto:") ||
+            url.startsWith("tel:") ||
+            url.startsWith("sms:")
+        ) {
+
+            return try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                true
+            } catch (_: Exception) {
+                true
+            }
+        }
+
+        if (
+            url.startsWith("blob:") ||
+            url.startsWith("data:") ||
+            url == "about:blank"
+        ) {
+            return false
+        }
+
+        return false
     }
 
     override fun onPageFinished(
         view: WebView,
         url: String
     ) {
+
         loading.visibility = View.GONE
+
         injectJavascript()
+
     }
 
     override fun shouldInterceptRequest(
@@ -131,24 +160,31 @@ capturarM3u8 = abrir.equals("sim", true)
         request: WebResourceRequest
     ): android.webkit.WebResourceResponse? {
 
-        val mediaUrl = request.url.toString()
+        val url = request.url.toString()
 
-        if (capturarM3u8 && !playerOpened) {
+        if (
+            capturarM3u8 &&
+            !playerOpened &&
+            (
+                url.contains(".m3u8", true) ||
+                url.contains("__index.m3u8", true)
+            )
+        ) {
 
-            if (
-                mediaUrl.contains(".m3u8", true) ||
-                mediaUrl.contains(".mpd", true) ||
-                mediaUrl.contains(".ts?", true) ||
-                mediaUrl.endsWith(".ts", true)
-            ) {
-                runOnUiThread {
-                    openPlayer(mediaUrl)
-                }
+            playerOpened = true
+
+            runOnUiThread {
+
+                openPlayer(url)
+
             }
+
         }
 
         return super.shouldInterceptRequest(view, request)
+
     }
+
 }
 
 btnMenu.setOnClickListener {
