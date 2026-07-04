@@ -82,6 +82,8 @@ private var menuAberto = false
 
 playerView.setOnTouchListener { _, event ->
 
+    val areaMenu = 100 * resources.displayMetrics.density
+
     when (event.action) {
 
         MotionEvent.ACTION_DOWN -> {
@@ -96,11 +98,12 @@ playerView.setOnTouchListener { _, event ->
 
             // Arrastar da esquerda abre o menu
             if (!menuAberto &&
-                startX < 100 * resources.displayMetrics.density &&
+                startX < areaMenu &&
                 dx > 120 &&
                 dy < 80) {
 
                 menuAberto = true
+
                 carregarLista()
 
                 btnMenu.animate()
@@ -118,13 +121,14 @@ playerView.setOnTouchListener { _, event ->
             val dx = abs(event.x - startX)
             val dy = abs(event.y - startY)
 
-            // Toque na lateral esquerda
+            // Toque na lateral esquerda abre o menu
             if (!menuAberto &&
-                startX < 100 * resources.displayMetrics.density &&
+                startX < areaMenu &&
                 dx < 20 &&
                 dy < 20) {
 
                 menuAberto = true
+
                 carregarLista()
 
                 btnMenu.animate()
@@ -138,7 +142,8 @@ playerView.setOnTouchListener { _, event ->
         }
     }
 
-    false
+    // Consome apenas os toques na área do menu
+    startX < areaMenu
 }
 
     iniciarPlayer()
