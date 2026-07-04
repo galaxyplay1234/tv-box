@@ -48,6 +48,8 @@ private val parser = JsonParser()
         setContentView(R.layout.activity_webview)
 
         web = findViewById(R.id.web)
+				web.isFocusable = false
+web.isFocusableInTouchMode = false
 				web.keepScreenOn = true
         loading = findViewById(R.id.loading)
 
@@ -313,14 +315,19 @@ menuAberto = true
 
 if (isTv()) {
 
-    channelList.requestFocus()
+    web.clearFocus()
 
-    channelList.post {
+    channelList.postDelayed({
+
+        channelList.requestFocus()
+
         channelList.scrollToPosition(0)
+
         channelList.findViewHolderForAdapterPosition(0)
             ?.itemView
             ?.requestFocus()
-    }
+
+    }, 250)
 }
 
         }
