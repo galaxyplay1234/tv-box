@@ -285,6 +285,12 @@ web.setOnTouchListener { _, event ->
 }
 
         web.loadUrl(url)
+if (isTv()) {
+    web.post {
+        web.clearFocus()
+    }
+}
+
     }
 
 private fun carregarLista() {
@@ -498,6 +504,41 @@ private fun fecharMenu() {
 
 private fun isTv(): Boolean {
     return packageManager.hasSystemFeature("android.software.leanback")
+}
+
+
+override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+
+    if (isTv() &&
+        event.action == android.view.KeyEvent.ACTION_DOWN &&
+        event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) {
+
+        if (!menuAberto) {
+
+            carregarLista()
+
+            channelList.postDelayed({
+
+                channelList.requestFocus()
+                channelList.scrollToPosition(0)
+
+                channelList.findViewHolderForAdapterPosition(0)
+                    ?.itemView
+                    ?.requestFocus()
+
+            }, 300)
+
+        } else {
+
+            fecharMenu()
+
+            web.clearFocus()
+        }
+
+        return true
+    }
+
+    return super.dispatchKeyEvent(event)
 }
 
 override fun onDestroy() {
