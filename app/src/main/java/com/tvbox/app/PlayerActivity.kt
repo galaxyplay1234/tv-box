@@ -137,15 +137,8 @@ private val parser = JsonParser()
     player?.release()
     player = null
 
-    startActivity(
-        Intent(this, WebViewActivity::class.java).apply {
-            putExtra("url", voltarUrl)
-            putExtra("abrir", voltarAbrir)
-        }
-    )
-
-    finish()
-		}
+    finishAffinity()
+}
 
 private fun carregarLista() {
 
