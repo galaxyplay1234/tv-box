@@ -194,9 +194,20 @@ private fun isTv(): Boolean {
 
 override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
 
-    if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !menuAberto) {
+    if (isTv() && keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
 
-        carregarLista()
+        if (!menuAberto) {
+
+            carregarLista()
+
+        } else {
+
+            fecharMenu()
+
+            playerView.requestFocus()
+
+        }
+
         return true
     }
 
