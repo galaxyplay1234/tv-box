@@ -13,6 +13,8 @@ import android.view.WindowManager
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
+import android.view.MotionEvent
+import kotlin.math.abs
 
 class PlayerActivity : AppCompatActivity() {
 
@@ -31,6 +33,9 @@ private val parser = JsonParser()
 
 		private lateinit var playerView: PlayerView
     private var player: ExoPlayer? = null
+    private var startX = 0f
+private var startY = 0f
+private var menuAberto = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -74,6 +79,44 @@ private val parser = JsonParser()
     overlay.setOnClickListener {
         fecharMenu()
     }
+
+playerView.setOnTouchListener { _, event ->
+
+    when (event.action) {
+
+        MotionEvent.ACTION_DOWN -> {
+            startX = event.x
+            startY = event.y
+        }
+
+        MotionEvent.ACTION_MOVE -> {
+
+            val dx = event.x - startX
+            val dy = abs(event.y - startY)
+
+            // Abre somente se começou na borda esquerda
+            if (!menuAberto &&
+                startX < 40 &&
+                dx > 120 &&
+                dy < 80) {
+
+                menuAberto = true
+
+                carregarLista()
+
+                btnMenu.animate()
+                    .alpha(0f)
+                    .setDuration(150)
+                    .withEndAction {
+                        btnMenu.visibility = View.GONE
+                    }
+                    .start()
+            }
+        }
+    }
+
+    false
+}
 
     iniciarPlayer()
 }
@@ -163,6 +206,7 @@ private fun carregarLista() {
                 .translationX(0f)
                 .setDuration(220)
                 .start()
+						menuAberto = true
         }
 
     }.start()
@@ -227,6 +271,7 @@ private fun fecharMenu() {
                 .alpha(1f)
                 .setDuration(150)
                 .start()
+						menuAberto = false
         }
         .start()
 }
