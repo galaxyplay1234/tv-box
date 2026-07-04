@@ -18,7 +18,7 @@ import kotlin.math.abs
 
 class PlayerActivity : AppCompatActivity() {
 
-		private lateinit var btnMenu: View
+		
 private lateinit var overlay: View
 private lateinit var channelList: RecyclerView
 
@@ -51,7 +51,7 @@ private var menuAberto = false
     playerView.keepScreenOn = true
 
     // MENU LATERAL
-    btnMenu = findViewById(R.id.btnMenu)
+    
     overlay = findViewById(R.id.overlay)
     channelList = findViewById(R.id.channelList)
 
@@ -64,17 +64,7 @@ private var menuAberto = false
     channelList.adapter = adapter
     channelList.translationX = -1000f
 
-    btnMenu.setOnClickListener {
-        carregarLista()
-
-        btnMenu.animate()
-            .alpha(0f)
-            .setDuration(150)
-            .withEndAction {
-                btnMenu.visibility = View.GONE
-            }
-            .start()
-    }
+    
 
     overlay.setOnClickListener {
         fecharMenu()
@@ -106,13 +96,7 @@ playerView.setOnTouchListener { _, event ->
 
                 carregarLista()
 
-                btnMenu.animate()
-                    .alpha(0f)
-                    .setDuration(150)
-                    .withEndAction {
-                        btnMenu.visibility = View.GONE
-                    }
-                    .start()
+     
             }
         }
 
@@ -292,13 +276,7 @@ private fun fecharMenu() {
             channelList.visibility = View.GONE
             overlay.visibility = View.GONE
 
-            btnMenu.visibility = View.VISIBLE
-            btnMenu.alpha = 0f
-
-            btnMenu.animate()
-                .alpha(1f)
-                .setDuration(150)
-                .start()
+            
 						menuAberto = false
         }
         .start()
