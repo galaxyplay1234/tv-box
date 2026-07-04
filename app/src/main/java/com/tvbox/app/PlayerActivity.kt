@@ -187,6 +187,11 @@ if (!menuAberto &&
     finishAffinity()
 }
 
+private fun isTv(): Boolean {
+    return packageManager.hasSystemFeature("android.software.leanback")
+}
+
+
 override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
 
     if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !menuAberto) {
@@ -213,26 +218,31 @@ private fun carregarLista() {
 
         runOnUiThread {
 
-            adapter.update(canais)
+    adapter.update(canais)
 
-						channelList.requestFocus()
+    overlay.visibility = View.VISIBLE
+    channelList.visibility = View.VISIBLE
 
-channelList.post {
-    channelList.scrollToPosition(0)
-    channelList.findViewHolderForAdapterPosition(0)
-        ?.itemView
-        ?.requestFocus()
-}
+    channelList.animate()
+        .translationX(0f)
+        .setDuration(220)
+        .start()
 
-            overlay.visibility = View.VISIBLE
-            channelList.visibility = View.VISIBLE
+    if (isTv()) {
 
-            channelList.animate()
-                .translationX(0f)
-                .setDuration(220)
-                .start()
-						menuAberto = true
+        channelList.post {
+
+            channelList.requestFocus()
+            channelList.scrollToPosition(0)
+
+            channelList.findViewHolderForAdapterPosition(0)
+                ?.itemView
+                ?.requestFocus()
         }
+    }
+
+    menuAberto = true
+}
 
     }.start()
 }
