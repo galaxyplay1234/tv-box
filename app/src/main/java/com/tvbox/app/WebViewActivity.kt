@@ -444,4 +444,8 @@ override fun onDestroy() {
     web.destroy()
     super.onDestroy()
 }
+
+override fun onBackPressed() {
+    finishAffinity()
+}
 }
