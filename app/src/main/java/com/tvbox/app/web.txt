@@ -15,6 +15,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.view.WindowManager
 
 class WebViewActivity : AppCompatActivity() {
 
@@ -37,9 +38,12 @@ private val parser = JsonParser()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+				window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         setContentView(R.layout.activity_webview)
 
         web = findViewById(R.id.web)
+				web.keepScreenOn = true
         loading = findViewById(R.id.loading)
 
 			btnMenu = findViewById(R.id.btnMenu)
@@ -281,22 +285,40 @@ private fun carregarCanal(channel: Channel) {
 
     playerOpened = false
 
+    // M3U8 direto
+    if (channel.tipo.equals("m3u8", true)) {
+
+        startActivity(
+            Intent(this, PlayerActivity::class.java).apply {
+
+                putExtra("url", channel.url)
+
+                putExtra("cookie", "")
+                putExtra("referer", "")
+                putExtra("ua", "")
+                putExtra("origin", "")
+
+                putExtra("voltarUrl", "")
+                putExtra("voltarAbrir", "nao")
+            }
+        )
+
+        finish()
+        return
+    }
+
+    // Player via WebView
     capturarM3u8 = channel.abrir.equals("sim", true)
 
     loading.visibility = View.VISIBLE
 
     web.stopLoading()
-
     web.loadUrl("about:blank")
-
     web.clearHistory()
 
     web.postDelayed({
-
         web.loadUrl(channel.url)
-
     }, 150)
-
 }
 
 
@@ -421,5 +443,9 @@ private fun fecharMenu() {
 override fun onDestroy() {
     web.destroy()
     super.onDestroy()
+}
+
+override fun onBackPressed() {
+    finishAffinity()
 }
 }
