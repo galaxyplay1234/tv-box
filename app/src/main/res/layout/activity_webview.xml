@@ -32,16 +32,4 @@
         android:background="#CC000000"
         android:visibility="gone"/>
 
-    <!-- Botão flutuante -->
-    <ImageButton
-    android:id="@+id/btnMenu"
-    android:layout_width="50dp"
-    android:layout_height="50dp"
-    android:layout_margin="14dp"
-    android:layout_gravity="top|start"
-    android:background="#66000000"
-    android:src="@android:drawable/ic_menu_more"
-    android:tint="#B3FFFFFF"
-    android:padding="12dp"/>
-
 </FrameLayout>
