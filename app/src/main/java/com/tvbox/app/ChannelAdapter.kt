@@ -27,13 +27,20 @@ class ChannelAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
 
-        val channel = channels[position]
+    val channel = channels[position]
 
-        holder.name.text = channel.name
+    holder.name.text = channel.name
 
-        holder.itemView.setOnClickListener {
-            onClick(channel)
-        }
+    val isTv = holder.itemView.context.packageManager
+        .hasSystemFeature("android.software.leanback")
+
+    holder.itemView.isFocusable = isTv
+    holder.itemView.isFocusableInTouchMode = isTv
+
+    holder.itemView.setOnClickListener {
+        onClick(channel)
+    }
+}
     }
 
     fun update(list: List<Channel>) {
