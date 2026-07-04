@@ -106,23 +106,14 @@ playerView.setOnTouchListener { _, event ->
             val dy = abs(event.y - startY)
 
             // Toque na lateral esquerda abre o menu
-            if (!menuAberto &&
-                startX < areaMenu &&
-                dx < 20 &&
-                dy < 20) {
+if (!menuAberto &&
+    startX < areaMenu &&
+    dx < 20 &&
+    dy < 20) {
 
-                menuAberto = true
-
-                carregarLista()
-
-                btnMenu.animate()
-                    .alpha(0f)
-                    .setDuration(150)
-                    .withEndAction {
-                        btnMenu.visibility = View.GONE
-                    }
-                    .start()
-            }
+    menuAberto = true
+    carregarLista()
+}
         }
     }
 
