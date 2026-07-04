@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import android.view.MotionEvent
 import kotlin.math.abs
+import android.view.KeyEvent
 
 class PlayerActivity : AppCompatActivity() {
 
@@ -186,6 +187,18 @@ if (!menuAberto &&
     finishAffinity()
 }
 
+override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+
+    if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && !menuAberto) {
+
+        carregarLista()
+        return true
+    }
+
+    return super.onKeyDown(keyCode, event)
+}
+
+
 private fun carregarLista() {
 
     Thread {
@@ -201,6 +214,15 @@ private fun carregarLista() {
         runOnUiThread {
 
             adapter.update(canais)
+
+						channelList.requestFocus()
+
+channelList.post {
+    channelList.scrollToPosition(0)
+    channelList.findViewHolderForAdapterPosition(0)
+        ?.itemView
+        ?.requestFocus()
+}
 
             overlay.visibility = View.VISIBLE
             channelList.visibility = View.VISIBLE
