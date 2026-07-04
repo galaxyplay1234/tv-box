@@ -16,10 +16,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.view.WindowManager
+import android.view.MotionEvent
+import kotlin.math.abs
 
 class WebViewActivity : AppCompatActivity() {
 
-		private lateinit var btnMenu: View
+private var startX = 0f
+private var startY = 0f
+private var menuAberto = false
+		
 private lateinit var overlay: View
 private lateinit var channelList: RecyclerView
 
@@ -46,7 +51,7 @@ private val parser = JsonParser()
 				web.keepScreenOn = true
         loading = findViewById(R.id.loading)
 
-			btnMenu = findViewById(R.id.btnMenu)
+			
 overlay = findViewById(R.id.overlay)
 channelList = findViewById(R.id.channelList)
 
@@ -221,24 +226,60 @@ mediaUrl.endsWith(".ts", true)
             }
         }
 
-btnMenu.setOnClickListener {
 
-    carregarLista()
-
-    btnMenu.animate()
-        .alpha(0f)
-        .setDuration(150)
-        .withEndAction {
-            btnMenu.visibility = View.GONE
-        }
-        .start()
-
-}
 
 overlay.setOnClickListener {
 
     fecharMenu()
 
+}
+
+
+web.setOnTouchListener { _, event ->
+
+    val areaMenu = 100 * resources.displayMetrics.density
+
+    when (event.action) {
+
+        MotionEvent.ACTION_DOWN -> {
+            startX = event.x
+            startY = event.y
+        }
+
+        MotionEvent.ACTION_MOVE -> {
+
+            val dx = event.x - startX
+            val dy = abs(event.y - startY)
+
+            if (!menuAberto &&
+                startX < areaMenu &&
+                dx > 120 &&
+                dy < 80) {
+
+                menuAberto = true
+                carregarLista()
+            }
+        }
+
+        MotionEvent.ACTION_UP -> {
+
+            val dx = abs(event.x - startX)
+            val dy = abs(event.y - startY)
+
+            if (!menuAberto &&
+                startX < areaMenu &&
+                dx < 20 &&
+                dy < 20) {
+
+                menuAberto = true
+                carregarLista()
+            }
+        }
+    }
+
+    // Consome apenas os toques da área esquerda.
+    // Fora dela o WebView continua funcionando normalmente.
+    startX < areaMenu
 }
 
         web.loadUrl(url)
@@ -267,6 +308,20 @@ private fun carregarLista() {
     .translationX(0f)
     .setDuration(220)
     .start()
+
+menuAberto = true
+
+if (isTv()) {
+
+    channelList.requestFocus()
+
+    channelList.post {
+        channelList.scrollToPosition(0)
+        channelList.findViewHolderForAdapterPosition(0)
+            ?.itemView
+            ?.requestFocus()
+    }
+}
 
         }
 
@@ -398,14 +453,7 @@ private fun fecharMenu() {
             channelList.visibility = View.GONE
             overlay.visibility = View.GONE
 
-            btnMenu.visibility = View.VISIBLE
-
-            btnMenu.alpha = 0f
-
-            btnMenu.animate()
-                .alpha(1f)
-                .setDuration(150)
-                .start()
+            menuAberto = false
 
         }
         .start()
@@ -438,6 +486,11 @@ private fun fecharMenu() {
 """
 
     web.evaluateJavascript(js, null)
+}
+
+
+private fun isTv(): Boolean {
+    return packageManager.hasSystemFeature("android.software.leanback")
 }
 
 override fun onDestroy() {
